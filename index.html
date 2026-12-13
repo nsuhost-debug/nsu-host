@@ -10,6 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NSU host">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="vendor/acorn.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c1e21}
@@ -24,7 +25,7 @@ button:disabled{opacity:.5}
 .row span{flex:1}.row button{width:auto;padding:8px 10px;margin:0;font-size:13px}
 pre{background:#111;color:#8f8;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;max-height:220px;overflow:auto}
 label{font-size:14px}
-.wp{display:none;font-size:14px;margin-top:8px}.wp input{margin:4px 0}
+
 details{margin:8px 0;font-size:14px}summary{font-weight:600}ol,p{margin:6px 0;padding-left:20px}
 textarea{width:100%;box-sizing:border-box;height:120px;font-size:13px;border-radius:8px;border:1px solid #ccd;padding:8px}
 </style></head><body><main>
@@ -33,25 +34,22 @@ textarea{width:100%;box-sizing:border-box;height:120px;font-size:13px;border-rad
 <div style="color:#fff"><b style="font-size:22px">NSU <span style="color:#0a84ff">host</span></b><div style="font-size:12px;opacity:.7">Firebase Hosting Deploy Tool</div></div></div>
 <button id="inst" style="display:none" onclick="install()">📲 NSU host App එක Install කරන්න</button>
 
-<div class="card"><h2>🧭 මොනවද කරන්න ඕන?</h2>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-<button onclick="go(1)">🌐 Website / POS</button><button onclick="go(2)">📱 APK</button>
-<button onclick="go(3)">💻 Windows software</button><button onclick="go(4)">📦 APK / EXE save</button></div>
-<div id="w1" class="wp"><b>කොහේද host කරන්නේ?</b>
-<button onclick="go(0);$('f').scrollIntoView({block:'center'})">🔥 Firebase (client POS වලට මේක)</button>
-<button class="g" onclick="$('gh').style.display='block'">🐙 GitHub Pages</button>
-<p id="gh" style="display:none">GitHub Pages එකට public repo එකක් ඕන, ව්‍යාපාරික / විකුණන site වලට GitHub අවසර දෙන්නේ නෑ. Repo එකේ Add file → Upload files, ඊට පස්සේ Settings → Pages. Client POS Firebase එකේම host කරන්න.</p></div>
-<div id="w2" class="wp"><b>APK හදන්න site එක host කරලා තියෙන්න ඕන.</b>
-<input id="pu" placeholder="https://site.web.app"><button onclick="pwa()">PWABuilder එක open කරන්න</button>
-<p>එතන Package → Android → Generate. APK එක phone එකට බාගන්න.</p></div>
-<div id="w3" class="wp"><b>Windows software (.exe) project එකක් හදනවා</b>
-<input id="en" placeholder="App නම (උදා: Buja POS)"><input id="eu" placeholder="Site link (නිර්දේශිතයි, නැත්නම් 3 වෙනි කොටසේ files දාන්න)">
-<button onclick="exeZip()">⚙️ Electron project zip එක හදන්න</button>
-<p>Firebase login තියෙන POS වලට site link එක දෙන්න. Bluetooth printer එකට Chrome Install ඒක හොඳයි.</p></div>
-<div id="w4" class="wp"><b>හදපු APK / EXE තියාගන්නේ කොහෙද?</b>
-<p>Firebase Spark එකේ ඒවා දාන්න බෑ. GitHub repo → Releases → Draft a new release එකට file එක attach කරන්න. එතකොට link එකකින් බාගන්න පුළුවන්. ඔයාගේ phone / PC එකේ විතරක් තියාගත්තත් හරි.</p></div></div>
-<div class="card"><h2>🤖 AI එකට දෙන Brief</h2>
-<select id="bt" onchange="mb()"><option value="web">🌐 Website / POS (Firebase)</option><option value="pwa">📱 Install කරන App / APK</option><option value="exe">💻 Windows software</option><option value="upd">✏️ තියෙන project එකක් update කරන්න</option></select>
+<details class="card" id="toolsMenu"><summary>☰ Hosting, backup සහ share</summary>
+<button onclick="$('f').scrollIntoView({block:'center'})">🔥 Firebase project files upload කරන්න</button>
+<button class="g" id="draftZip" onclick="downloadDraft()" disabled>📦 පරීක්ෂා කළ files ZIP එක බාගන්න</button>
+<button class="g" onclick="webAppCheck()">📋 Web app files පරීක්ෂා කරන්න</button>
+<p id="androidStatus" role="status" style="white-space:pre-wrap"></p>
+<label for="shareUrl">Publish කළ POS එකේ HTTPS link එක</label>
+<input id="shareUrl" type="url" placeholder="https://your-pos.web.app/">
+<button class="g" onclick="copyShare()">📋 Install message එක copy කරන්න</button>
+<button onclick="shareWhatsApp()">WhatsApp එකෙන් යවන්න</button>
+<p id="shareStatus" role="status"></p>
+<p><strong>iPhone / iPad</strong> · Safari → Share → Add to Home Screen. Open as Web App පෙන්වනවා නම් on කරලා Add ඔබන්න.</p>
+<p><strong>Android / Windows</strong> · Browser menu එකේ Install හෝ Add to Home Screen option එක පෙන්වනවා නම් ඒක භාවිතා කරන්න.</p>
+<button class="g" onclick="$('aiBrief').scrollIntoView({behavior:'smooth'})">🤖 AI Brief එකට යන්න</button>
+</details>
+<div class="card" id="aiBrief"><h2>🤖 AI එකට දෙන Brief</h2>
+<select id="bt" onchange="mb()"><option value="web">🌐 Website / POS (Firebase)</option><option value="pwa">📱 Home Screen Web App</option><option value="upd">✏️ තියෙන project එකක් update කරන්න</option></select>
 <input id="rq" placeholder="ඔයාට ඕන දේ (උදා: restaurant POS, KOT print)" oninput="mb()">
 <textarea id="ai" readonly></textarea>
 <button onclick="cpAi(0)">📋 Brief එක Copy කරන්න</button>
@@ -68,15 +66,16 @@ textarea{width:100%;box-sizing:border-box;height:120px;font-size:13px;border-rad
 
 <div class="card"><h2>3. Files දාන්න (zip හෝ index.html, js, icons)</h2>
 <input id="f" type="file" multiple>
-<div id="fc" style="font-size:13px"></div>
+<div id="fc" style="font-size:13px;white-space:pre-wrap" role="status" aria-live="polite">ZIP එකක් හෝ index.html තෝරන්න.</div>
+<p style="font-size:13px">වෙනම Preview tab එක සඳහා Google login වෙලා Firebase project එක තෝරන්න. Preview URL එක තියෙන අයට ඒක විවෘත කරන්න පුළුවන්.</p>
+<div id="result" role="status" aria-live="polite" style="overflow-wrap:anywhere"></div>
 <details><summary>📝 AI එකෙන් ආපු code paste කරන්න</summary>
 <input id="pn" placeholder="File නම (උදා: index.html)"><textarea id="pt" placeholder="Code එක මෙතන paste කරන්න"></textarea>
 <button class="g" onclick="addPaste()">➕ File එකක් විදිහට එකතු කරන්න</button></details>
 <label><input id="bk" type="checkbox" checked style="width:auto"> Deploy කරන files වල backup zip එකක් phone එකට download කරන්න</label>
-<button id="pv" onclick="preview()">🔎 Preview එකක් විදිහට යවන්න (Live නෙවෙයි)</button>
+<button id="pv" onclick="preview()" disabled>🔎 Preview වෙනම tab එකක බලන්න</button>
 <div id="pvl" style="font-size:13px;word-break:break-all;margin:6px 0"></div>
-<button id="pro" class="r" style="display:none" onclick="promote()">✅ Preview හරි, දැන් Live යවන්න</button>
-<button id="dep" class="g" onclick="deploy()">කෙලින්ම Live යවන්න (Preview නැතුව)</button></div>
+<button id="pro" class="r" style="display:none" onclick="promote()">✅ Update · Firebase Live</button></div>
 
 <div class="card"><h2>4. Live files බාගන්න / Rollback</h2>
 <button onclick="liveZip()">📥 දැන් Live තියෙන files zip එකක් විදිහට බාගන්න</button>
@@ -89,8 +88,7 @@ textarea{width:100%;box-sizing:border-box;height:120px;font-size:13px;border-rad
 <details><summary>🤖 AI එකෙන් software හදාගන්නේ / update කරන්නේ කොහොමද?</summary><ol><li>පහළ prompt එක AI එකට දෙන්න (අලුත් එකක් හදන්න, නැත්නම් Live files zip එකත් එක්ක update කරන්න).</li><li>AI එකෙන් එන zip එක බාගන්න.</li><li>ඒක මෙතනට දාලා Preview කරන්න, හරි නම් Live.</li><li>ඊළඟ update එකට "Live files බාගන්න" zip එක AI එකට දෙන්න.</li></ol>
 <textarea id="pr" readonly>මම Firebase Hosting එකට දාන static website/POS එකක් හදනවා. HTML, JS, CSS, icons පාවිච්චි කරන්න, server code එපා. Firestore offline persistence දාන්න, internet නැතුව සේව් කරන දේ net ආපු ගමන් sync වෙන්න. Bill number එක device එකේ නමයි වෙලාවයි පාවිච්චි කරලා හදන්න. අවසානයේ ඔක්කොම files එකම zip එකක් විදිහට දෙන්න, root එකේම index.html තියෙන්න ඕන.</textarea>
 <button class="g" onclick="cp()">📋 Prompt එක Copy කරන්න</button></details>
-<details><summary>📱 APK / Windows / iPhone app එකක් කරන්නේ කොහොමද?</summary><ol><li><b>Android APK:</b> pwabuilder.com එකට site link එක දීලා Package → Android.</li><li><b>Windows:</b> Chrome/Edge එකෙන් site එක open කරලා Install.</li><li><b>iPhone:</b> Safari → Share → Add to Home Screen.</li><li>APK / exe files Firebase Spark එකේ host කරන්න බෑ. ඒවා ඔයාගේ phone / PC එකට කෙලින්ම දාගන්න.</li></ol></details>
-<details><summary>📏 Limits සහ පෞද්ගලික පාවිච්චිය</summary><p>Firebase Hosting: එක file එකක් උපරිම 2 GB, free storage 10 GB. GitHub Pages site එක උපරිම 1 GB. APK එක Play Store එකට නොදා ඔයාගේ phone වලට විතරක් install කරන්න පුළුවන්, ඒක private.</p></details></div>
+</div>
 <pre id="log">සූදානම්.</pre>
 </main>
 <script>
@@ -105,73 +103,203 @@ async function api(url,o={}){
   return r.json();
 }
 function login(){
+  if(busy)return;
+  unlockSound();
   const id=$('cid').value.trim();
   if(!id)return alert('Client ID එක දාන්න');
   localStorage.cid=id;
+  if(!window.google?.accounts?.oauth2)return reportError('Google login load වුණේ නැහැ. Internet connection එක check කරලා reload කරන්න.');
   google.accounts.oauth2.initTokenClient({
     client_id:id,
     scope:'https://www.googleapis.com/auth/firebase https://www.googleapis.com/auth/cloud-platform',
     prompt:'select_account',
-    callback:r=>{if(r.error)return log('Login error: '+r.error);token=r.access_token;$('who').textContent='✅ Login වුණා';loadProjects();}
+    callback:r=>{if(r.error)return reportError('Login: '+r.error);token=r.access_token;$('who').textContent='✅ Login වුණා';loadProjects();}
   }).requestAccessToken();
 }
 async function loadProjects(){
   try{
+    resetPreview();site=null;controls();
     const d=await api('https://firebase.googleapis.com/v1beta1/projects?pageSize=100');
     const s=$('proj');s.innerHTML='<option value="">-- තෝරන්න --</option>';
     (d.results||[]).forEach(p=>{const o=document.createElement('option');o.value=p.projectId;o.textContent=(p.displayName||p.projectId)+' ('+p.projectId+')';s.appendChild(o);});
     log('Projects '+(d.results||[]).length+'ක් හම්බවුණා.');
-  }catch(e){log('❌ '+e.message)}
+  }catch(e){reportError(e.message)}
 }
 async function pickProject(){
-  const p=$('proj').value;site=null;$('rel').innerHTML='';
+  if(busy)return;
+  const p=$('proj').value;site=null;resetPreview();controls();$('url').textContent='';$('rel').innerHTML='';
   if(!p)return;
   try{
     const d=await api(`${B}/projects/${p}/sites`);
     const ids=(d.sites||[]).map(s=>s.name.split('/').pop());
     if(!ids.length&&confirm('Hosting site එකක් නෑ. අලුතින් හදන්නද?')){await api(`${B}/projects/${p}/sites?siteId=${p}`,{method:'POST',headers:J,body:'{}'});ids.push(p);}
+    if($('proj').value!==p)return;
     site=ids.includes(p)?p:ids[0];
+    controls();
     $('url').textContent=site?'🌐 https://'+site+'.web.app':'Hosting site එකක් නෑ';
-  }catch(e){log('❌ '+e.message)}
+  }catch(e){reportError(e.message)}
+}
+let busy=false, reading=false, valid=false, lastVn=null, audio;
+function unlockSound(){
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(Audio){audio ||= new Audio();void audio.resume().catch(()=>{});}
+  }catch{}
+}
+function tone(ok){
+  if(!audio||audio.state!=='running')return;
+  (ok?[523,659,784]:[330,196]).forEach((frequency,i)=>{
+    const oscillator=audio.createOscillator(),gain=audio.createGain();
+    const t=audio.currentTime+i*.14;
+    oscillator.frequency.value=frequency;
+    gain.gain.setValueAtTime(.13,t);
+    gain.gain.exponentialRampToValueAtTime(.001,t+.14);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(t);oscillator.stop(t+.15);
+  });
+}
+function reportError(message){
+  $('result').style.color='#b91c1c';
+  $('result').textContent='❌ '+message;
+  log('❌ '+message);tone(false);
+}
+function resetPreview(){
+  lastVn=null;
+  $('pvl').replaceChildren();
+  $('result').replaceChildren();
+}
+function controls(){
+  $('pv').disabled=busy||reading||!valid||!site;
+  $('draftZip').disabled=busy||reading||!valid;
+  $('pro').disabled=busy||reading||!lastVn;
+  $('pro').style.display=lastVn?'block':'none';
+  $('proj').disabled=busy;
+  $('f').disabled=busy||reading;
+}
+function validate(){
+  const errors=[], paths=new Map();
+  const decode=f=>new TextDecoder().decode(f.data);
+  const js=(code,name,sourceType)=>{
+    if(!window.acorn){
+      if(!errors.includes('JavaScript parser load වුණේ නැහැ. Page එක reload කරන්න.'))
+        errors.push('JavaScript parser load වුණේ නැහැ. Page එක reload කරන්න.');
+      return;
+    }
+    try{window.acorn.parse(code,{ecmaVersion:'latest',sourceType,allowHashBang:true});}
+    catch(e){errors.push(name+' — '+e.message);}
+  };
+  for(const f of files){
+    if(!/^\/[^/]/.test(f.path)||/[\\?#%\x00-\x1f]/.test(f.path)||
+       f.path.slice(1).split('/').some(part=>!part||part==='.'||part==='..'))
+      errors.push('Invalid file path — '+f.path);
+    if(paths.has(f.path))errors.push('Duplicate file — '+f.path);
+    paths.set(f.path,f);
+    if(/\.(apk|exe|dll|bat|ipa|php|py|cgi)$/i.test(f.path))errors.push('Unsupported file — '+f.path);
+  }
+  if(!paths.get('/index.html')?.data.length)errors.push('Root එකේ content තියෙන index.html අවශ්‍යයි.');
+  const origin='https://nsu-validation.invalid';
+  function asset(value,base,label){
+    if(!value||/^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(value.trim()))return;
+    try{
+      const url=new URL(value,base);
+      if(url.origin===origin&&!paths.has(decodeURIComponent(url.pathname)))
+        errors.push(label+' — file එක ZIP එකේ නෑ: '+url.pathname);
+      return url.origin===origin?paths.get(decodeURIComponent(url.pathname)):null;
+    }catch{errors.push(label+' — invalid URL: '+value);}
+  }
+  const types=new Map();
+  for(const f of files.filter(f=>/\.html?$/i.test(f.path))){
+    const html=decode(f);
+    if(!html.trim()){errors.push(f.path+' — හිස් HTML file එකක්.');continue;}
+    const template=document.createElement('template');
+    template.innerHTML=html;
+    const doc=template.content;
+    let base=new URL(f.path,origin);
+    try{base=new URL(doc.querySelector('base[href]')?.getAttribute('href')||base,base);}
+    catch{errors.push(f.path+' — invalid base URL');}
+    doc.querySelectorAll('script').forEach((el,i)=>{
+      const type=(el.getAttribute('type')||'').trim().toLowerCase();
+      if(!['','module','text/javascript','application/javascript'].includes(type))return;
+      const mode=type==='module'?'module':'script';
+      if(el.hasAttribute('src')){
+        const target=asset(el.getAttribute('src'),base,f.path);
+        if(target){
+          if(!types.has(target))types.set(target,new Set());
+          types.get(target).add(mode);
+        }
+      }else js(el.textContent,f.path+' script '+(i+1),mode);
+    });
+    doc.querySelectorAll('link[rel~="stylesheet"],link[rel~="manifest"],link[rel~="icon"],link[rel~="apple-touch-icon"],img[src],source[src]').forEach(el=>
+      asset(el.getAttribute('src')||el.getAttribute('href'),base,f.path));
+  }
+  for(const f of files){
+    if(types.has(f)){for(const mode of types.get(f))js(decode(f),f.path,mode);}
+    else if(/\.m?js$/i.test(f.path)){
+      if(!window.acorn||/\.mjs$/i.test(f.path))js(decode(f),f.path,'module');
+      else{
+        try{window.acorn.parse(decode(f),{ecmaVersion:'latest',sourceType:'script'});}
+        catch{js(decode(f),f.path,'module');}
+      }
+    }else if(/\.(json|webmanifest)$/i.test(f.path)){
+      try{JSON.parse(decode(f));}catch(e){errors.push(f.path+' — '+e.message);}
+    }
+  }
+  valid=!errors.length;
+  $('fc').style.color=valid?'#166534':'#b91c1c';
+  $('fc').textContent=valid?'✅ Upload check passed · '+files.length+' files':
+    '❌ Upload check failed\n'+[...new Set(errors)].join('\n');
+  if(!valid)tone(false);
+  controls();
 }
 $('f').onchange=async e=>{
-  files=[];lastVn=null;$('pro').style.display='none';
+  if(busy||reading||!e.target.files.length)return;
+  unlockSound();resetPreview();files=[];reading=true;valid=false;controls();
+  $('fc').textContent='Files පරීක්ෂා කරනවා…';
   try{
     for(const f of e.target.files){
       if(/\.zip$/i.test(f.name)){
-        const z=await JSZip.loadAsync(f);
-        for(const [p,en] of Object.entries(z.files)){
-          if(en.dir||p.startsWith('__MACOSX')||p.endsWith('.DS_Store'))continue;
-          files.push({path:p,data:await en.async('uint8array')});
+        const z=await JSZip.loadAsync(await f.arrayBuffer(),{checkCRC32:true});
+        for(const [path,entry] of Object.entries(z.files)){
+          if(entry.dir||path.startsWith('__MACOSX/')||path.endsWith('.DS_Store'))continue;
+          if(entry.unsafeOriginalName&&entry.unsafeOriginalName!==path)throw new Error('Invalid ZIP path — '+entry.unsafeOriginalName);
+          files.push({path,data:await entry.async('uint8array')});
         }
       }else files.push({path:f.name,data:new Uint8Array(await f.arrayBuffer())});
     }
-    if(files.length&&files.every(x=>x.path.includes('/'))&&new Set(files.map(x=>x.path.split('/')[0])).size==1)
+    if(files.length&&files.every(x=>x.path.includes('/'))&&new Set(files.map(x=>x.path.split('/')[0])).size===1)
       files.forEach(x=>x.path=x.path.split('/').slice(1).join('/'));
-    files.forEach(x=>x.path='/'+x.path.replace(/^\/+/,''));
-    $('fc').textContent=files.length+' files: '+files.slice(0,6).map(x=>x.path).join(', ')+(files.length>6?' ...':'');
-    if(!files.some(x=>x.path=='/index.html'))log('⚠️ /index.html නෑ!');
-    const bad=files.filter(x=>/\.(apk|exe|dll|bat|ipa)$/i.test(x.path));if(bad.length)log('⚠️ Spark plan එකේ host කරන්න බෑ: '+bad.map(x=>x.path).join(', '));
-  }catch(err){log('❌ '+err.message)}
+    files.forEach(x=>x.path='/'+x.path.replace(/^\/+/, ''));
+    validate();
+  }catch(err){
+    files=[];valid=false;
+    $('fc').style.color='#b91c1c';$('fc').textContent='❌ ZIP / file read failed';
+    reportError(err.message);
+  }finally{reading=false;e.target.value='';controls();}
 };
 async function gz(u){return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
 async function sha(u){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].map(b=>b.toString(16).padStart(2,'0')).join('')}
 async function release(vn){
   return api(`${B}/sites/${site}/releases?versionName=${encodeURIComponent(vn)}`,{method:'POST',headers:J,body:'{}'});
 }
-let lastVn=null;
-function check(){
-  if(!site){alert('Project එක තෝරන්න');return false}
-  if(!files.length){alert('Files දාන්න');return false}
-  return true;
+async function downloadFilesZip(name){
+  const zip=new JSZip();
+  for(const file of files)zip.file(file.path.slice(1),file.data);
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));
+  link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+  log('💾 ZIP download: '+name);
+}
+async function downloadDraft(){
+  if(busy||reading||!valid)return;
+  unlockSound();
+  $('draftZip').disabled=true;
+  try{await downloadFilesZip('nsu-checked-project.zip');}
+  catch(e){reportError(e.message);}
+  finally{controls();}
 }
 async function backupZip(){
-  if(!$('bk').checked)return;
-  const z=new JSZip();files.forEach(f=>z.file(f.path.slice(1),f.data));
-  const b=await z.generateAsync({type:'blob'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);
-  a.download=site+'-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.zip';a.click();
-  log('💾 Backup zip එක download කළා.');
+  if($('bk').checked)await downloadFilesZip(site+'-backup-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.zip');
 }
 async function upload(){
   log('Version එකක් හදනවා...');
@@ -188,43 +316,68 @@ async function upload(){
   await api(`${B}/${v.name}?update_mask=status`,{method:'PATCH',headers:J,body:JSON.stringify({status:'FINALIZED'})});
   return v.name;
 }
+async function verifyUrl(url){
+  const expected=await sha(files.find(f=>f.path==='/index.html').data);
+  for(let attempt=0;attempt<6;attempt++){
+    try{
+      const target=new URL(url);
+      target.searchParams.set('nsu_check',Date.now());
+      const response=await fetch(target,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+      if(response.ok&&await sha(await response.arrayBuffer())===expected)return;
+    }catch{}
+    if(attempt<5)await new Promise(resolve=>setTimeout(resolve,1500));
+  }
+  throw new Error('URL එකෙන් uploaded index.html තහවුරු කරගන්න බැරි වුණා: '+url);
+}
+function addLink(box,url,label){
+  const a=document.createElement('a');
+  a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;
+  box.append(a);
+}
 async function preview(){
-  if(!check())return;
-  $('pv').disabled=true;
+  if(busy||reading||!valid||!site)return;
+  unlockSound();resetPreview();
+  const tab=window.open('about:blank','_blank');
+  if(tab){tab.opener=null;tab.document.body.textContent='Firebase preview එක සූදානම් කරනවා…';}
+  busy=true;controls();
   try{
     const vn=await upload();
-    let ch;
-    try{ch=await api(`${B}/sites/${site}/channels?channelId=preview`,{method:'POST',headers:J,body:JSON.stringify({ttl:'604800s'})});}
-    catch(e){if(!/409/.test(e.message))throw e;ch=await api(`${B}/sites/${site}/channels/preview`);}
-    await api(`${B}/sites/${site}/channels/preview/releases?versionName=${encodeURIComponent(vn)}`,{method:'POST',headers:J,body:'{}'});
+    const channel='nsu-'+crypto.randomUUID().slice(0,8);
+    const ch=await api(`${B}/sites/${site}/channels?channelId=${channel}`,{method:'POST',headers:J,body:JSON.stringify({ttl:'86400s'})});
+    await api(`${B}/sites/${site}/channels/${channel}/releases?versionName=${encodeURIComponent(vn)}`,{method:'POST',headers:J,body:'{}'});
+    await verifyUrl(ch.url);
     lastVn=vn;
-    const box=$('pvl');box.innerHTML='';
-    const a=document.createElement('a');a.href=ch.url;a.target='_blank';a.textContent='🔎 Preview බලන්න: '+ch.url;box.appendChild(a);
-    $('pro').style.display='block';
-    log('✅ Preview සූදානම් (Live වෙලා නෑ). Test කරලා හරි නම් රතු බටන් එක එබුවම Live වෙනවා.');
-  }catch(e){log('❌ '+e.message)}
-  $('pv').disabled=false;
+    addLink($('pvl'),ch.url,'🔎 Preview නැවත අරින්න');
+    if(tab&&!tab.closed)tab.location.replace(ch.url);
+    log('✅ Preview සූදානම්. Test කරලා tab එක වහන්න. හරි නම් Update ඔබන්න.');
+  }catch(e){if(tab&&!tab.closed)tab.close();reportError(e.message);}
+  finally{busy=false;controls();}
 }
 async function promote(){
-  if(!lastVn||!confirm('Preview කළ version එක Live යවන්නද?'))return;
+  if(busy||!lastVn||!confirm(site+' එකට preview කළ version එක Live යවන්නද?'))return;
+  unlockSound();busy=true;controls();
+  const url='https://'+site+'.web.app/';
+  let published=false;
   try{
     await backupZip();
     await release(lastVn);
-    log('✅ Live වුණා: https://'+site+'.web.app');
-    lastVn=null;$('pro').style.display='none';loadReleases();
-  }catch(e){log('❌ '+e.message)}
-}
-async function deploy(){
-  if(!check()||!confirm(site+' එකට කෙලින්ම Live යවන්නද?'))return;
-  $('dep').disabled=true;
-  try{
-    await backupZip();
-    const vn=await upload();
-    await release(vn);
-    log('✅ Live වුණා: https://'+site+'.web.app');
-    loadReleases();
-  }catch(e){log('❌ '+e.message)}
-  $('dep').disabled=false;
+    published=true;lastVn=null;
+    await verifyUrl(url);
+    $('result').style.color='#166534';
+    $('result').textContent='✅ Complete · ';
+    addLink($('result'),url,url);
+    $('shareUrl').value=url;
+    log('✅ Complete · '+url);tone(true);
+    if('speechSynthesis' in window){
+      const speech=new SpeechSynthesisUtterance('Complete');
+      speech.lang='en-US';speechSynthesis.speak(speech);
+    }
+    setTimeout(()=>alert('✅ Complete\n'+url),400);
+    void loadReleases();
+  }catch(e){
+    reportError((published?'Firebase release accepted. Live URL verification failed. ':'')+e.message);
+    if(published)addLink($('result'),url,' · Open live URL');
+  }finally{busy=false;controls();}
 }
 async function loadReleases(){
   if(!site)return alert('Project එක තෝරන්න');
@@ -239,7 +392,7 @@ async function loadReleases(){
       if(i>0){
         const b=document.createElement('button');b.className='r';b.textContent='මේකට ආපහු';
         b.onclick=async()=>{
-          if(!confirm('මේ version එකට ආපහු යන්නද?'))return;
+          if(busy||!confirm('මේ version එකට ආපහු යන්නද?'))return;
           try{await release(r.version.name);log('⏪ Rollback වුණා.');loadReleases();}catch(e){log('❌ '+e.message)}
         };
         row.appendChild(b);
@@ -253,7 +406,11 @@ async function loadReleases(){
 async function liveCfg(){
   let cfg={};
   try{const rl=await api(`${B}/sites/${site}/releases?pageSize=1`);cfg=(await api(`${B}/${rl.releases[0].version.name}`)).config||{};}catch(e){}
-  cfg.headers=(cfg.headers||[]).filter(h=>!(h.headers&&h.headers['Access-Control-Allow-Origin'])).concat([{glob:'**',headers:{'Access-Control-Allow-Origin':location.origin}}]);
+  cfg.headers=(cfg.headers||[]).map(h=>{
+    const headers=Object.fromEntries(Object.entries(h.headers||{}).filter(([key])=>key.toLowerCase()!=='access-control-allow-origin'));
+    return {...h,headers};
+  }).filter(h=>Object.keys(h.headers).length);
+  cfg.headers.push({glob:'**',headers:{'Access-Control-Allow-Origin':location.origin}});
   return cfg;
 }
 async function liveZip(){
@@ -274,6 +431,7 @@ async function liveZip(){
   }catch(e){log('❌ '+e.message+(e instanceof TypeError?'\n👉 මේ site එක බාගන්න බැරි වෙලා. "පරණ site එකක් බාගන්න පුළුවන් කරන්න" බටන් එක එක පාරක් එබුවම හරි.':''))}
 }
 async function makeDl(){
+  if(busy)return;
   if(!site)return alert('Project එක තෝරන්න');
   if(!confirm('Live files වෙනස් කරන්නේ නෑ, බාගත කිරීමට අවසර header එක විතරක් එකතු කරනවා. කරමුද?'))return;
   try{
@@ -290,32 +448,74 @@ async function makeDl(){
 }
 function cp(){$('pr').select();navigator.clipboard&&navigator.clipboard.writeText($('pr').value);log('📋 Copy කළා.')}
 
-function go(k){for(let i=1;i<5;i++)$('w'+i).style.display=i==k?'block':'none'}
-function pwa(){const u=$('pu').value.trim();if(!/^https:\/\//.test(u))return alert('https:// link එකක් දාන්න');window.open('https://www.pwabuilder.com/reportcard?site='+encodeURIComponent(u))}
-const YML=['name: Build Windows','on:','  workflow_dispatch:','  push:','    tags: ["v*"]','permissions:','  contents: write','jobs:','  build:','    runs-on: windows-latest','    steps:','      - uses: actions/checkout@v4','      - uses: actions/setup-node@v4','        with:','          node-version: 20','      - run: npm install','      - run: npm run build','      - uses: actions/upload-artifact@v4','        with:','          name: windows-setup','          path: dist/*.exe','      - uses: softprops/action-gh-release@v2','        if: startsWith(github.ref, "refs/tags/")','        with:','          files: dist/*.exe'].join('\n');
-async function exeZip(){
-  const n=$('en').value.trim()||'My App',u=$('eu').value.trim();
-  if(!u&&!files.length)return alert('Site link එකක් දාන්න, නැත්නම් 3 වෙනි කොටසේ files දාන්න');
-  const id=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';
-  const ic=files.find(x=>/\/(icon|icon-512)\.png$/i.test(x.path));
-  const z=new JSZip();
-  z.file('package.json',JSON.stringify({name:id,version:'1.0.0',description:n,author:'NSU',main:'main.js',scripts:{start:'electron .',build:'electron-builder --win --publish never'},build:{appId:'com.nsu.'+id.replace(/-/g,''),productName:n,win:Object.assign({target:'nsis'},ic?{icon:ic.path.slice(1)}:{}),files:['**/*','!.github']},devDependencies:{electron:'^33.0.0','electron-builder':'^25.1.8'}},null,2));
-  z.file('main.js',"const {app,BrowserWindow}=require('electron');\nfunction w(){const win=new BrowserWindow({width:1100,height:760,autoHideMenuBar:true});"+(u?"win.loadURL("+JSON.stringify(u)+")":"win.loadFile('index.html')")+";}\napp.whenReady().then(w);app.on('window-all-closed',()=>app.quit());\n");
-  if(!u)files.forEach(f=>z.file(f.path.slice(1),f.data));else if(ic)z.file(ic.path.slice(1),ic.data);
-  z.file('.github/workflows/build.yml',YML);
-  z.file('README.txt','1. මේ zip එකේ files ඔක්කොම අලුත් GitHub repo එකකට දාන්න.\n   (.github/workflows/build.yml එක PC එකෙන් folder එකම drag කරන්න. Phone එකෙන් නම් Add file → Create new file, නම ".github/workflows/build.yml" ටයිප් කරලා ඇතුළේ තියෙන දේ paste කරන්න.)\n2. Repo එකේ Actions tab → "Build Windows" → Run workflow.\n3. විනාඩි කිහිපයකින් ඉවර වුණාම ඒ run එක open කරලා Artifacts → windows-setup බාගන්න. ඇතුළේ setup .exe එක තියෙනවා.\n4. Releases එකටත් දාන්න ඕන නම් v1.0.0 වගේ tag එකක් හදන්න.\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(await z.generateAsync({type:'blob'}));a.download=id+'-windows-project.zip';a.click();
-  log('⚙️ Project zip එක බාගත්තා. ඇතුළේ README.txt බලන්න.');
+function httpsUrl(value){
+  try{
+    const url=new URL(value);
+    if(url.protocol==='https:'&&!url.username&&!url.password)return url.href;
+  }catch{}
+  return null;
 }
-
+function installMessage(){
+  const url=httpsUrl($('shareUrl').value.trim());
+  if(!url){$('shareStatus').textContent='❌ Publish කළ POS එකේ නිවැරදි HTTPS link එක දාන්න.';return null;}
+  $('shareStatus').textContent='';
+  return [
+    'POS එක අරින්න',
+    url,
+    'iPhone/iPad: Safari → Share → Add to Home Screen. Open as Web App පෙන්වනවා නම් on කරලා Add ඔබන්න.',
+    'Android/Windows: Browser menu එකේ Install හෝ Add to Home Screen තියෙනවා නම් ඒක ඔබන්න.'
+  ].join('\n');
+}
+async function copyShare(){
+  const message=installMessage();
+  if(!message)return;
+  try{
+    await navigator.clipboard.writeText(message);
+    $('shareStatus').textContent='✅ Install message එක copy කළා.';
+  }catch{$('shareStatus').textContent='❌ Copy කරන්න බැරි වුණා. WhatsApp button එක භාවිතා කරන්න.';}
+}
+function shareWhatsApp(){
+  const message=installMessage();
+  if(message)window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');
+}
+function webAppCheck(){
+  unlockSound();
+  const box=$('androidStatus'),missing=[];
+  const lookup=path=>files.find(f=>f.path===path);
+  const manifest=lookup('/manifest.webmanifest')||lookup('/manifest.json');
+  if(!valid)missing.push('3 වෙනි කොටසේ valid website ZIP එකක් දාන්න.');
+  if(!manifest)missing.push('manifest.webmanifest හෝ manifest.json එකක් දාන්න.');
+  else{
+    try{
+      const m=JSON.parse(new TextDecoder().decode(manifest.data));
+      if(!(m.name||m.short_name))missing.push('Manifest එකට name හෝ short_name දාන්න.');
+      if(!m.start_url)missing.push('Manifest එකට start_url දාන්න.');
+      if(!['standalone','fullscreen','minimal-ui'].includes(m.display))missing.push('Manifest එකේ display mode එක standalone ලෙස සකසන්න.');
+      for(const size of ['192x192','512x512']){
+        if(!(Array.isArray(m.icons)&&m.icons.some(i=>{
+          if(!i?.src||!i.sizes?.split(/\s+/).includes(size))return false;
+          const url=new URL(i.src,'https://nsu-validation.invalid'+manifest.path);
+          return url.origin==='https://nsu-validation.invalid'&&lookup(decodeURIComponent(url.pathname));
+        })))missing.push(size+' local icon එක manifest එකට ඇතුළත් කරන්න.');
+      }
+      const doc=document.createElement('template');
+      doc.innerHTML=new TextDecoder().decode(lookup('/index.html')?.data);
+      const link=doc.content.querySelector('link[rel~="manifest"]');
+      if(!link?.getAttribute('href')||new URL(link.getAttribute('href'),'https://nsu-validation.invalid/').href!=='https://nsu-validation.invalid'+manifest.path)
+        missing.push('index.html එකෙන් local manifest එක link කරන්න.');
+    }catch(e){missing.push('Manifest check — '+e.message);}
+  }
+  box.style.color=missing.length?'#b91c1c':'#166534';
+  box.textContent=missing.length?'❌ '+missing.join('\n❌ '):'✅ PWA file checklist passed. Publish කළ පසු device එකේ browser එකෙන් Home Screen install එක පරීක්ෂා කරන්න.';
+  if(missing.length)tone(false);
+}
 const EX={
 web:['- This is a POS/website. Add Firestore offline support (persistentLocalCache) so data saved offline syncs automatically when internet returns.','- Generate bill/order IDs from a device id + timestamp, never a shared counter.','- Use Firebase Auth login and tell me which Firestore security rules to set.'],
-pwa:['- Make it an installable PWA: manifest.webmanifest (name, short_name, start_url "./", display standalone, icons icon-192.png, icon-512.png, icon-maskable-512.png), sw.js (network-first, same-origin only), registered from index.html.','- Do not generate the icon images, I will add them.'],
-exe:['- NSU host will wrap this as a Windows app (Electron) that loads my hosted https URL, so give only normal website files.','- Avoid Google popup login and Web Bluetooth if possible, or tell me the risk.'],
+pwa:['- Make it an installable PWA: manifest.webmanifest (name, short_name, start_url "./", display standalone, icons icon-192.png, icon-512.png, icon-maskable-512.png), sw.js (network-first, same-origin only), registered from index.html.','- Include actual PNG icon assets, or state exactly which files I must provide with matching sizes and paths. Include a maskable 512px icon, service-worker registration, and basic offline behavior.'],
 upd:['- I am pasting my existing project files below. Change ONLY what I ask, keep everything else identical, and return the full updated files.']};
 function mb(){
   const q=$('rq').value.trim();
-  $('ai').value=['I am building a project that I will deploy with a tool called "NSU host" (it uploads a folder/zip of STATIC files to Firebase Hosting). Follow these rules strictly:','- Static files only (HTML, CSS, JS, images). No Node/PHP/server code. Backend = Firebase Auth + Firestore via the CDN modular SDK.','- index.html must be at the project root. Use relative paths (./app.js).','- Never include .apk .exe .dll .bat .ipa files.','- Give the file tree first, then EVERY file in full (no "..." or "rest unchanged"), each in its own code block under its file path.','- If you can create a zip, put index.html at its root. Otherwise give the code blocks.','- Reply to me in Sinhala.'].concat(EX[$('bt').value],q?['','My request: '+q]:[]).join('\n');
+  $('ai').value=['I am building a project that I will deploy with a tool called "NSU host" (it uploads a folder/zip of STATIC files to Firebase Hosting). Follow these rules strictly:','- Static files only (HTML, CSS, JS, images). No Node/PHP/server code. Backend = Firebase Auth + Firestore via the CDN modular SDK.','- index.html must be at the project root. Use relative paths (./app.js).','- Never include .apk .exe .dll .bat .ipa files.','- Give the file tree first, then EVERY file in full (no "..." or "rest unchanged"), each in its own code block under its file path. Include all assets, setup notes and a feature test checklist. List any required external assets or services explicitly. Keep private keys and passwords out of the ZIP.','- If you can create a zip, put index.html at its root. Otherwise give the code blocks.','- Reply to me in Sinhala.'].concat(EX[$('bt').value],q?['','My request: '+q]:[]).join('\n');
 }
 async function cpAi(w){
   let t=$('ai').value;
@@ -323,16 +523,17 @@ async function cpAi(w){
   try{await navigator.clipboard.writeText(t);log('📋 Copy කළා ('+t.length+' අකුරු). AI chat එකට paste කරන්න.');}catch(e){log('❌ Copy කරන්න බෑ: '+e.message)}
 }
 function addPaste(){
+  if(busy||reading)return;
+  unlockSound();
   const n=$('pn').value.trim().replace(/^\/+/,''),t=$('pt').value;
   if(!n||!t)return alert('File නමයි code එකයි දාන්න');
   files=files.filter(x=>x.path!=='/'+n);files.push({path:'/'+n,data:new TextEncoder().encode(t)});
-  lastVn=null;$('pro').style.display='none';
-  $('fc').textContent=files.length+' files: '+files.slice(0,6).map(x=>x.path).join(', ')+(files.length>6?' ...':'');
+  resetPreview();validate();
   $('pn').value='';$('pt').value='';log('➕ '+n+' එකතු කළා.');
 }
 mb();
 let ip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('inst').style.display='block'});
 function install(){if(ip){ip.prompt();ip=null}$('inst').style.display='none'}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(e=>log('Service worker: '+e.message));
 </script></body></html>
